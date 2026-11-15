@@ -1,5 +1,5 @@
 <%- include('../partials/topo') %>
-<h1>Nova venda</h1>
+<h1><%= titulo %></h1>
 <% if (!clientes.length || !produtos.length) { %>
   <div class="cartao">
     <p>Para registrar vendas, cadastre ao menos
@@ -11,7 +11,10 @@
 <% } else { %>
 <div class="cartao">
   <% if (erro) { %><div class="erro"><%= erro %></div><% } %>
-  <form method="post" action="/vendas" class="formulario" id="form-venda">
+  <% if (edicao) { %>
+    <p class="sutil" style="margin-top:0">Todas as alterações ficam registradas no histórico da venda. A data pode ser qualquer dia do mês atual, até hoje.</p>
+  <% } %>
+  <form method="post" action="<%= edicao ? `/vendas/${edicao.id}/editar` : '/vendas' %>" class="formulario" id="form-venda">
     <div class="linha">
       <label>Cliente
         <select name="cliente_id" required>
@@ -21,7 +24,7 @@
           <% } %>
         </select>
       </label>
-      <label>Data <input type="date" name="data" value="<%= form.data %>" required></label>
+      <label>Data <input type="date" name="data" value="<%= form.data %>" required <% if (edicao) { %>min="<%= edicao.min %>" max="<%= edicao.max %>"<% } %>></label>
     </div>
 
     <div id="itens" class="formulario">
@@ -51,8 +54,8 @@
     <label>Observação <input name="observacao" value="<%= form.observacao || '' %>" placeholder="opcional"></label>
 
     <div class="acoes">
-      <button class="botao">Registrar venda</button>
-      <a href="/vendas" class="botao secundario">Cancelar</a>
+      <button class="botao"><%= edicao ? 'Salvar alterações' : 'Registrar venda' %></button>
+      <a href="<%= edicao ? `/vendas/${edicao.id}` : '/vendas' %>" class="botao secundario">Cancelar</a>
     </div>
   </form>
 </div>
